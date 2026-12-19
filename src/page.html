@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f8f9fd">
+<meta name="description" content="Fit a photo to a file limit and exact pixel dimensions, or turn images into a small PDF. Free and private. Runs in your browser.">
+<title>PocketPress · Resize photos and make PDFs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='10' fill='%235247ed'/%3E%3Cpath fill='white' d='M8 17l12 7 12-7v8l-12 7-12-7zm4-4 8-5 8 5-8 5z'/%3E%3C/svg%3E">
+<style><!-- embed:style.css --></style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="defs">
+ <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4m-6.6 6.8 6.6 4"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.3.9-1.7 1.2-1.7 2.5m0 3h.01"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M7.6 10V7a4.4 4.4 0 0 1 8.8 0v3m-4.4 4v3"/></symbol>
+ <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.75"/><path d="m4 18 4-4 3 3 5.5-6 4 4"/></symbol>
+ <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-12zM14 3v5h5M9 13h6m-6 4h5"/></symbol>
+ <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-4"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/></symbol>
+ <symbol id="i-paste" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 11h6m-6 5h4"/><rect x="8" y="2.5" width="8" height="5" rx="1.5"/></symbol>
+ <symbol id="i-fit" viewBox="0 0 24 24"><path d="m4 4 5 5m0-5v5H4m16-5-5 5m0-5v5h5M4 20l5-5m0 5v-5H4m16 5-5-5m0 5v-5h5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 4v6h-6m6 0a8 8 0 1 0-.8 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+ <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/></symbol>
+</svg>
+<header>
+ <div class="top">
+  <div class="brand">
+   <svg viewBox="0 0 42 42" width="39" height="39" aria-hidden="true"><path d="M5 12 20 3a2 2 0 0 1 2 0l15 9-16 9Z" fill="#958afa"/><path d="m4 18 17 9 17-9v8q0 4-3 6l-10 6q-4 2.5-8 0L7 32q-3-2-3-6Z" fill="#5346eb"/><path d="m21 27 17-9v8q0 4-3 6l-10 6q-2 1.3-4 1.3Z" fill="#3830b8"/><path d="m5 12 16-2 16 2-16 9Z" fill="#6557f2"/></svg>
+   PocketPress
+  </div>
+  <nav aria-label="Help and sharing">
+   <button class="subtle" id="helpBtn" aria-label="How it works"><svg class="ic"><use href="#i-help"/></svg><span>How it works</span></button>
+   <button class="share" id="shareBtn"><svg class="ic"><use href="#i-share"/></svg>Share</button>
+  </nav>
+ </div>
+</header>
+<main>
+ <div class="intro">
+  <h1>Make your file <span>fit.<svg width="100" height="15" viewBox="0 0 100 15" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q43-1 96 6" fill="none" stroke="#ffad32" stroke-linecap="round" stroke-width="6"/></svg></span></h1>
+  <p>Resize a photo or combine images into a PDF under your upload limit.</p>
+ </div>
+ <div class="workspace" id="workspace">
+  <section class="drop" id="drop" aria-label="Images">
+   <div id="empty">
+    <div class="collage" aria-hidden="true">
+     <span class="backsheet"><svg viewBox="0 0 100 110"><path d="M0 30V8a8 8 0 0 1 8-8h64l28 28v74a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8" fill="white"/><path d="m72 0 28 28H79a7 7 0 0 1-7-7Z" fill="#d3cffb"/><path stroke="#c9c9e2" stroke-width="4" stroke-linecap="round" d="M10 42h75M10 54h65M10 66h72M10 78h60"/></svg><b>PDF</b></span>
+     <div class="postcard"><!-- embed:lake.svg --></div>
+     <svg class="marks" viewBox="0 0 260 166"><g fill="none" stroke="#6658e5" stroke-width="4" stroke-linecap="round"><path d="m19 50-11-4m20-9-8-12m21 4L39 15"/></g><path fill="#ffa91c" d="M231 86q1 19 18 21-17 3-18 22-3-19-18-22 15-2 18-21Zm18-21q1 10 10 12-9 2-10 12-2-10-10-12 8-2 10-12Z"/></svg>
+    </div>
+    <h2>Drop your photos here</h2>
+    <p>JPG, PNG or WebP</p>
+    <button class="primary choose" id="choose"><svg class="ic"><use href="#i-upload"/></svg>Choose photos</button>
+    <button class="link" id="sample">Try a sample</button>
+   </div>
+   <div id="loaded" hidden>
+    <div class="toolbar">
+     <span id="count"></span>
+     <button id="add" class="link"><svg class="ic"><use href="#i-add"/></svg>Add photos</button>
+     <button id="clear" class="link">Clear</button>
+    </div>
+    <div id="preview" class="preview"><img alt="Selected photo" id="photo"><button class="square" id="zoom" aria-label="Enlarge preview"><svg class="ic"><use href="#i-zoom"/></svg></button></div>
+    <div id="film" class="film" hidden></div>
+    <div class="detail"><div><p id="fileName"></p><small id="meta"></small></div>
+     <button id="rotate" class="square" aria-label="Rotate photo" title="Rotate clockwise"><svg class="ic"><use href="#i-rotate"/></svg></button>
+     <button id="remove" class="square" aria-label="Remove photo" title="Remove photo"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="order" id="order" hidden><button class="link" id="earlier">Move earlier</button><span id="position"></span><button class="link" id="later">Move later</button></div>
+   </div>
+   <input type="file" accept="image/jpeg,image/png,image/webp" multiple id="picker" hidden>
+  </section>
+  <section class="settings" aria-label="Output settings">
+   <div class="heading"><h2>Output settings</h2><button class="link" id="paste"><svg class="ic"><use href="#i-paste"/></svg>Paste rules</button></div>
+   <div class="field"><p class="label" id="formatLabel">Save as</p>
+    <div class="formats" role="group" aria-labelledby="formatLabel">
+     <button id="jpg" aria-pressed="true"><svg class="ic"><use href="#i-photo"/></svg>JPG</button>
+     <button id="pdf" aria-pressed="false"><svg class="ic"><use href="#i-pdf"/></svg>PDF</button>
+    </div>
+   </div>
+   <div class="field">
+    <label class="label" id="limitLabel" for="amount">Maximum file size</label>
+    <div class="number"><input id="amount" type="number" min="0.001" step="any" inputmode="decimal" value="200"><div class="unit"><select aria-label="File size unit" id="unit"><option>KB</option><option>MB</option></select><svg class="ic"><use href="#i-chev"/></svg></div></div>
+    <div class="quick" aria-label="Common size limits">
+     <button data-kb="50">50 KB</button><button data-kb="100">100 KB</button><button data-kb="200" aria-pressed="true">200 KB</button><button data-kb="500">500 KB</button><button data-kb="1000">1 MB</button>
+    </div>
+   </div>
+   <div id="sizing" class="field">
+    <label class="toggle" for="exact">Set exact dimensions <input type="checkbox" id="exact" role="switch"></label>
+    <div id="dims" hidden>
+     <div class="dimInputs">
+      <label>Width (px)<input type="number" id="width" min="1" max="4096" inputmode="numeric" value="300"></label><span>×</span>
+      <label>Height (px)<input type="number" id="height" min="1" max="4096" inputmode="numeric" value="400"></label>
+     </div>
+     <div class="radios"><label><input type="radio" name="fit" id="pad" checked>White padding</label><label><input type="radio" name="fit" id="crop">Centre crop</label></div>
+    </div>
+   </div>
+   <div class="pdfNote" id="pdfNote" hidden>One A4 page per photo. The size limit covers the whole PDF.</div>
+   <div class="bottom">
+    <p id="message" role="status" hidden></p>
+    <div id="result" hidden aria-live="polite"><div><svg class="ic"><use href="#i-check"/></svg><strong id="resultSize"></strong></div><small id="resultInfo"></small></div>
+    <button class="primary action" id="go"><svg class="ic"><use href="#i-fit"/></svg><span id="actionText">Fit to 200 KB</span></button>
+    <a class="primary action" id="download" hidden download><svg class="ic"><use href="#i-download"/></svg><span id="downloadText">Download JPG</span></a>
+    <button class="link" id="original" hidden>Back to original</button>
+   </div>
+  </section>
+ </div>
+ <p class="privacy"><svg class="ic"><use href="#i-lock"/></svg>Your photos stay on this device. No uploads.</p>
+</main>
+<dialog id="rules">
+ <div class="heading"><h2>Paste upload rules</h2><button class="square close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <p>Copy the size and format requirements from a form. Paste them below to fill in the settings.</p>
+ <textarea id="raw" rows="3" placeholder="e.g. JPG under 100 KB, 300 × 400 px" aria-label="Upload requirements" maxlength="1600"></textarea>
+ <button id="example" class="link">Use an example</button>
+ <p id="parsed" aria-live="polite"></p>
+ <button id="apply" class="primary action">Apply settings</button>
+</dialog>
+<dialog id="help">
+ <div class="heading"><h2>How it works</h2><button class="square close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <h3>Choose a photo or a set of pages</h3>
+ <p>Pick, drop or paste a JPG, PNG or WebP. Select several images to create a PDF with up to 20 pages. Use the thumbnails to reorder or rotate pages.</p>
+ <h3>Set the upload limit</h3>
+ <p>Type a maximum size or use Paste rules to read a form’s requirements. One KB means 1,000 bytes. For a JPG, you can fix the width and height with white padding or a centre crop.</p>
+ <h3>Check the preview and download</h3>
+ <p>Press Fit to adjust quality and resolution. Check small text before submitting. Your originals are unchanged, and the app does all processing in this browser.</p>
+ <button class="primary action close">Got it</button>
+</dialog>
+<dialog id="viewer"><button class="square close" aria-label="Close preview"><svg class="ic"><use href="#i-close"/></svg></button><img id="large" alt="Enlarged preview"></dialog>
+<dialog id="shareDialog">
+ <div class="heading"><h2>Share PocketPress</h2><button class="square close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <p>Share this tool with a friend. Your photos are never included.</p>
+ <input type="text" readonly id="address" aria-label="PocketPress link"><button class="primary action" id="copy">Copy link</button>
+</dialog>
+<script><!-- embed:core.js --></script>
+<script><!-- embed:app.js --></script>
+</body>
+</html>

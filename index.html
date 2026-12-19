@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f8f9fd">
+<meta name="description" content="Fit a photo to a file limit and exact pixel dimensions, or turn images into a small PDF. Free and private. Runs in your browser.">
+<title>PocketPress · Resize photos and make PDFs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='10' fill='%235247ed'/%3E%3Cpath fill='white' d='M8 17l12 7 12-7v8l-12 7-12-7zm4-4 8-5 8 5-8 5z'/%3E%3C/svg%3E">
+<style>:root{--ink:#181a32;--muted:#616579;--line:#e0e2ed;--purple:#5346e5;--tint:#f1f0ff;--pale:#f8f9fd;--green:#087152;--radius:12px;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:100%;background:var(--pale);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+body,p,h1,h2,h3{margin:0}
+button,input,textarea,select,a{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+button,a.primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;background:none;font-size:.9375rem;font-weight:600;cursor:pointer;padding:0;text-decoration:none;transition:background .15s,color .15s,box-shadow .15s,transform .15s}
+input,textarea,select{background:white;border:1px solid var(--line);border-radius:var(--radius);min-width:0;outline-offset:1px}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8d86fa;outline-offset:3px}
+button:disabled{cursor:default;opacity:.52}
+button:active:not(:disabled),a.primary:active{transform:translateY(1px)}
+::selection{background:#dedbff}
+[hidden]{display:none!important}
+.defs{position:absolute}
+.ic{width:1.27em;height:1.27em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+header{background:#fff;border-bottom:1px solid #e9eaf2}
+.top{margin:auto;max-width:1180px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;min-height:74px}
+.brand,nav,.privacy,.heading,.toolbar,.detail,.order,.radios,.radios label,#result>div{display:flex;align-items:center}
+.brand{gap:9px;letter-spacing:-1.15px;font-weight:780;font-size:1.47rem}
+nav{gap:27px}
+.subtle{color:#484b62;font-weight:550;min-height:40px}
+.share{background:white;border:1px solid var(--line);padding:0 17px;height:40px;border-radius:11px;box-shadow:0 1px 2px #18183605}
+.share:hover,.square:hover,.quick button:not([aria-pressed=true]):hover{background:#f2f3fa}
+.subtle:hover{color:var(--purple)}
+main{max-width:1100px;margin:0 auto;padding:0 36px 24px}
+.intro{text-align:center;margin:clamp(34px,6.5vh,72px) 0 35px}
+h1{font-size:clamp(2.35rem,4.35vw,3.55rem);letter-spacing:-.061em;line-height:1.1;font-weight:770}
+h1 span{display:inline-block;color:var(--purple);position:relative}
+h1 svg{position:absolute;bottom:-.15em;left:0;width:106%;height:.24em}
+.intro p{margin:18px auto 0;color:var(--muted);font-size:1.1rem;line-height:1.5;letter-spacing:-.012em}
+.workspace{display:grid;grid-template-columns:minmax(0,1.125fr) minmax(0,1fr);padding:24px;background:white;border:1px solid var(--line);border-radius:26px;box-shadow:0 13px 41px -14px #27296814,0 3px 6px #26264304}
+.drop{position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1fr);justify-items:center;min-height:421px;border-radius:17px;overflow:hidden;text-align:center;border:2px dashed #c3bcfa;background:#f6f5ff;transition:background .18s,border-color .18s}
+.drop:not(.has-image){cursor:pointer;background:radial-gradient(ellipse,#f6f5ff 30%,#f6f5ff00 90%),radial-gradient(#766ff122 1px,transparent 1.2px) 0 0/17px 17px,#f4f4ff}
+.drop:not(.has-image):hover,.drop.drag{border-color:#7364ed}
+.drop.drag:after{content:'Drop to add photos';position:absolute;inset:0;display:grid;place-content:center;background:#f0effffa;font-size:1.3rem;color:var(--purple);font-weight:bold;pointer-events:none}
+#empty{padding:19px 0 16px;display:flex;align-items:center;flex-direction:column}
+.collage{position:relative;width:240px;max-width:100%;aspect-ratio:260/166;user-select:none;pointer-events:none;margin:0 0 21px}
+.marks{position:absolute;inset:0;width:100%;overflow:visible}
+.postcard,.backsheet{position:absolute;filter:drop-shadow(0 6px 7px #2a258324) drop-shadow(0 1px 1px #30305212)}
+.postcard{width:61%;padding:3.05%;padding-bottom:5.7%;left:15.5%;top:17%;background:#fff;border-radius:7%;transform:rotate(-11deg)}
+#lake{display:block;width:100%;height:auto;border-radius:4%}
+.backsheet{width:50%;right:13.5%;top:3%;transform:rotate(12deg)}
+.backsheet svg{display:block;width:100%}
+.backsheet b{position:absolute;top:31%;right:-6%;padding:.26em .45em;border-radius:.28em;background:#f35b4c;color:white;font-size:1.06rem;letter-spacing:.025em;box-shadow:0 2px 0 #cf4536}
+h2{font-size:1.32rem;letter-spacing:-.036em;line-height:1.25;font-weight:700}
+#empty h2{font-size:1.38rem}
+#empty p{font-size:.955rem;color:var(--muted);margin:8px 0 23px}
+.primary,a.primary{background:var(--purple);border-radius:var(--radius);color:white;box-shadow:0 3px 5px #352c9a15,inset 0 1px 1px #fff2;font-size:1rem;min-height:49px;letter-spacing:-.012em}
+.primary:hover:not(:disabled),a.primary:hover{background:#4436d2;box-shadow:0 4px 10px #352c9a25}
+.choose{padding:0 24px;min-height:47px}
+.link{color:#5043d6;min-height:32px;font-size:.91rem;gap:6px}
+.link:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+#sample{margin-top:10px;font-weight:550}
+.settings{padding:13px 16px 13px 38px;display:flex;flex-direction:column}
+.heading,.toolbar,.order{justify-content:space-between;gap:12px}
+#paste{color:#5444df;background:#f2f1ff;border-radius:9px;padding:0 10px;font-size:.875rem;min-height:35px}
+#paste:hover{background:#eae8ff;text-decoration:none}
+.field{margin-top:24px}
+.label,.toggle{display:block;font-weight:600;font-size:.94rem;letter-spacing:-.01em}
+.label{margin-bottom:10px}
+.formats,.number,.quick,.dimInputs{display:flex;align-items:center}
+.formats{gap:10px}
+.formats button,.number,.dimInputs input,.quick button{border:1px solid #d8dbe7;background:white;box-shadow:0 1px 2px #19214406}
+.formats button{flex:1;min-height:47px;border-radius:11px;color:#45485c}
+.formats button[aria-pressed=true]{color:#4a3ddb;background:#f3f2ff;border-color:var(--purple);box-shadow:inset 0 0 0 .5px var(--purple)}
+.formats button:hover:not(:disabled){border-color:#8176f2}
+.number{height:49px;border-radius:11px;padding:2px 0}
+.number:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px #6252e918}
+.number input,.number select{height:100%;border:none;background:transparent;border-radius:10px;font-weight:600}
+.number input{flex:1;font-size:1.08rem;padding:0 15px;width:100%}
+.number :focus-visible{outline:none}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none}
+.unit{position:relative;height:100%}
+.unit:before{position:absolute;content:"";top:9px;bottom:9px;left:0;border-left:1px solid var(--line)}
+.unit select{appearance:none;cursor:pointer;width:87px;font-size:.96rem;padding:0 20px 0 17px}
+.unit .ic{pointer-events:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.quick{gap:7px;margin-top:11px}
+.quick button{border-radius:8px;min-height:33px;flex:1;white-space:nowrap;font-size:.855rem;letter-spacing:-.02em;font-weight:550;color:#53586e;border-color:#e2e4ed}
+.quick [aria-pressed=true]{background:var(--tint);border-color:#cac4fe;color:#4736d3}
+.toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:28px}
+#exact{margin:0;appearance:none;width:41px;height:24px;background:#c3c7d6;cursor:pointer;display:flex;align-items:center;border:none;transition:background .2s}
+#exact:before{content:"";display:block;background:white;width:18px;height:18px;margin-left:3px;border-radius:50%;box-shadow:0 1px 4px #21244a33;transition:transform .2s}
+#exact:checked{background:var(--purple)}
+#exact:checked:before{transform:translateX(17px)}
+.dimInputs{gap:12px;color:var(--muted);margin-top:16px;align-items:end;font-size:.875rem}
+.dimInputs span{margin-bottom:12px;font-size:1rem}
+.dimInputs label{flex:1;min-width:0}
+.dimInputs input{width:100%;display:block;padding:10px;margin-top:6px;color:var(--ink);font-weight:600;font-size:1rem}
+.radios{margin:12px 0 0;gap:18px;flex-wrap:wrap;font-size:.91rem}
+.radios label{gap:6px;cursor:pointer;min-height:26px}
+input[type=radio]{accent-color:var(--purple);margin:0;width:16px;height:16px}
+.pdfNote{margin-top:18px;background:#f7f7fe;padding:11px 14px;border-radius:11px;font-size:.9rem;color:var(--muted);line-height:1.45}
+.bottom{margin-top:auto;padding-top:25px;text-align:center}
+.action{width:100%;padding:10px 16px}
+#message,#result{font-size:.915rem;line-height:1.4;margin-bottom:13px;text-align:left;color:var(--muted)}
+#message.error{color:#a62b32}
+#result{background:#edf9f2;color:var(--green);padding:10px 12px;border-radius:10px}
+#result>div{gap:6px}
+#result small{display:block;font-size:.86rem;margin-top:3px}
+#original{margin-top:8px}
+.privacy{justify-content:center;gap:7px;font-size:.9rem;color:var(--muted);margin-top:24px;line-height:1.45}
+.privacy .ic{font-size:.92rem}
+.drop.has-image{background:#f6f6fc;border:1px solid #e5e5f0;cursor:default}
+#loaded{padding:14px 20px;min-width:0;width:100%;display:flex;flex-direction:column;align-self:stretch}
+.toolbar{margin-bottom:13px;flex-wrap:wrap}
+#count{font-size:.94rem;font-weight:600;margin-right:auto}
+#clear{color:#62647a}
+.preview{flex:1;min-height:224px;position:relative;border-radius:10px;overflow:hidden;cursor:zoom-in;background:#ebebf5}
+.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.square{background:white;width:36px;height:36px;flex:none;border:1px solid var(--line);border-radius:10px}
+#zoom,#viewer .close{position:absolute;top:10px;right:10px;z-index:1}
+.film{margin:12px 0 0;display:flex;gap:8px;overflow:auto;padding:3px 2px 6px}
+.film button{border:2px solid transparent;opacity:.73;border-radius:8px;overflow:hidden;flex:none;width:52px;height:51px}
+.film button[aria-pressed=true]{border-color:var(--purple);opacity:1}
+.film img{width:100%;height:100%;object-fit:cover}
+.detail{text-align:left;gap:8px;margin-top:14px}
+.detail>div{min-width:0;flex:1}
+.detail p,.detail small{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.detail p{font-weight:600;font-size:.94rem}
+.detail small{display:block;color:var(--muted);font-size:.87rem;margin-top:5px}
+.order{margin-top:8px;font-size:.85rem;gap:6px}
+dialog{position:fixed;width:min(460px,94%);color:inherit;border:none;border-radius:20px;box-shadow:0 20px 60px #20204d26;padding:26px;max-height:90dvh}
+dialog::backdrop{background:#171a3859;backdrop-filter:blur(3px)}
+dialog p{font-size:1rem;color:var(--muted);line-height:1.5;margin:13px 0 17px}
+h3{font-size:1.025rem;margin-top:22px}
+#help p{margin:6px 0 22px}
+textarea,#address{padding:13px;line-height:1.45;width:100%;resize:vertical}
+#address{margin-bottom:15px}
+#parsed{background:#f5f5fc;border-radius:10px;padding:10px 13px;font-size:.95rem}
+#viewer{width:auto;padding:0;overflow:hidden;background:#f0f1f7}
+#large{display:block;max-height:87dvh;max-width:90vw;object-fit:contain}
+#workspace.busy{cursor:progress}
+#workspace.busy>*{pointer-events:none}
+@media(max-width:950px){
+ .workspace{grid-template-columns:minmax(0,1fr) minmax(365px,1fr);padding:18px}
+ .settings{padding:9px 5px 9px 23px}
+ .top,main{padding-left:22px;padding-right:22px}
+ .quick{gap:5px}
+ .quick button{font-size:.815rem}
+ .collage{width:215px}
+ #loaded{padding:11px}
+}
+@media(max-width:760px){
+ .top{padding:0 19px;min-height:64px}
+ .brand{font-size:1.25rem;gap:6px}
+ .brand svg{width:32px;height:32px}
+ nav{gap:12px}
+ nav button{font-size:.925rem}
+ .subtle span{display:none}
+ .subtle{width:31px;font-size:1.08rem}
+ .share{padding:0 12px;height:36px;gap:7px}
+ main{max-width:565px;padding:0 14px 20px}
+ .intro{margin:28px auto 21px}
+ h1{font-size:clamp(2rem,8.65vw,2.66rem)}
+ .intro p{font-size:1rem;max-width:360px;margin:13px auto 0;line-height:1.42}
+ .workspace{grid-template-columns:minmax(0,1fr);border-radius:21px;padding:13px;gap:0}
+ .drop{min-height:230px}
+ #empty{padding:12px 0 6px}
+ .collage{width:142px;margin-bottom:8px}
+ .postcard{border-radius:5px}
+ .backsheet b{font-size:.68rem}
+ #empty h2{display:none}
+ #empty p{font-size:.875rem;margin:0 0 13px}
+ .choose{font-size:.96rem;min-height:43px;padding:0 18px}
+ #sample{margin-top:3px;font-size:.875rem}
+ .settings{padding:20px 5px 6px}
+ h2{font-size:1.17rem}
+ #paste{font-size:.84rem}
+ .field{margin-top:17px}
+ .label{margin-bottom:8px}
+ .formats button{min-height:43px}
+ .quick button{min-height:35px}
+ .bottom{padding-top:17px}
+ .privacy{font-size:.84rem;margin-top:19px}
+ .preview{min-height:212px}
+ .toolbar{margin-bottom:9px}
+ .detail{margin-top:10px}
+ dialog{padding:19px}
+}
+@media(max-width:375px){
+ .quick button{font-size:.76rem}
+ .quick{gap:3px}
+ main{padding-inline:9px}
+ .workspace{padding:10px}
+ .settings{padding-inline:2px}
+ .radios{gap:8px;font-size:.845rem}
+ .heading{gap:6px}
+ #paste{padding:0 7px}
+ .intro p{font-size:.91rem}
+ #loaded{padding:8px}
+ .toolbar{gap:6px}
+ #count,.toolbar .link{font-size:.84rem}
+ .order .link{font-size:.82rem}
+ .privacy{font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="defs">
+ <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4m-6.6 6.8 6.6 4"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.3.9-1.7 1.2-1.7 2.5m0 3h.01"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M7.6 10V7a4.4 4.4 0 0 1 8.8 0v3m-4.4 4v3"/></symbol>
+ <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.75"/><path d="m4 18 4-4 3 3 5.5-6 4 4"/></symbol>
+ <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-12zM14 3v5h5M9 13h6m-6 4h5"/></symbol>
+ <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-4"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/></symbol>
+ <symbol id="i-paste" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 11h6m-6 5h4"/><rect x="8" y="2.5" width="8" height="5" rx="1.5"/></symbol>
+ <symbol id="i-fit" viewBox="0 0 24 24"><path d="m4 4 5 5m0-5v5H4m16-5-5 5m0-5v5h5M4 20l5-5m0 5v-5H4m16 5-5-5m0 5v-5h5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 4v6h-6m6 0a8 8 0 1 0-.8 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+ <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/></symbol>
+</svg>
+<header>
+ <div class="top">
+  <div class="brand">
+   <svg viewBox="0 0 42 42" width="39" height="39" aria-hidden="true"><path d="M5 12 20 3a2 2 0 0 1 2 0l15 9-16 9Z" fill="#958afa"/><path d="m4 18 17 9 17-9v8q0 4-3 6l-10 6q-4 2.5-8 0L7 32q-3-2-3-6Z" fill="#5346eb"/><path d="m21 27 17-9v8q0 4-3 6l-10 6q-2 1.3-4 1.3Z" fill="#3830b8"/><path d="m5 12 16-2 16 2-16 9Z" fill="#6557f2"/></svg>
+   PocketPress
+  </div>
+  <nav aria-label="Help and sharing">
+   <button class="subtle" id="helpBtn" aria-label="How it works"><svg class="ic"><use href="#i-help"/></svg><span>How it works</span></button>
+   <button class="share" id="shareBtn"><svg class="ic"><use href="#i-share"/></svg>Share</button>
+  </nav>
+ </div>
+</header>
+<main>
+ <div class="intro">
+  <h1>Make your file <span>fit.<svg width="100" height="15" viewBox="0 0 100 15" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q43-1 96 6" fill="none" stroke="#ffad32" stroke-linecap="round" stroke-width="6"/></svg></span></h1>
+  <p>Resize a photo or combine images into a PDF under your upload limit.</p>
+ </div>
+ <div class="workspace" id="workspace">
+  <section class="drop" id="drop" aria-label="Images">
+   <div id="empty">
+    <div class="collage" aria-hidden="true">
+     <span class="backsheet"><svg viewBox="0 0 100 110"><path d="M0 30V8a8 8 0 0 1 8-8h64l28 28v74a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8" fill="white"/><path d="m72 0 28 28H79a7 7 0 0 1-7-7Z" fill="#d3cffb"/><path stroke="#c9c9e2" stroke-width="4" stroke-linecap="round" d="M10 42h75M10 54h65M10 66h72M10 78h60"/></svg><b>PDF</b></span>
+     <div class="postcard"><svg id="lake" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 440" width="600" height="440" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#83c9ff"/><stop offset=".6" stop-color="#ffdebd"/><stop offset="1" stop-color="#fff1b5"/></linearGradient>
+ <linearGradient id="water" x2=".25" y2="1"><stop stop-color="#a1f4eb"/><stop offset="1" stop-color="#3896d6"/></linearGradient>
+ <linearGradient id="peach" x2=".1" y2="1"><stop stop-color="#ff6339"/><stop offset="1" stop-color="#ffaf3b"/></linearGradient>
+ <path id="tree" d="M0 0l-14 40 7-4-16 37 9-3-18 38 13-5-23 42 20-5-29 46 45-8-1 29H6l-1-29 45 7-28-43 19 3-23-43 14 7-18-40 9 5-17-39 8 6Z"/>
+ <pattern id="fleck" width="17" height="19" patternUnits="userSpaceOnUse"><path d="M2 2h1M9 12h2m2-7h1M3 15h1" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.25"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h600v300H0z"/>
+<circle cx="382" cy="144" r="80" fill="url(#peach)"/>
+<path d="M0 59q23-12 42-4 37-43 73-4 35-10 50 16h31a17 17 0 0 1 16 9H0zm440 41q24-13 46-9 21-31 49-15 33-40 65-22v56H420q5-10 20-10Z" fill="#fff8e1"/>
+<path fill="none" stroke="#28356c" stroke-width="4.5" stroke-linecap="round" d="M245 69q13-2 21 9 4-12 17-14m-86 43q10-1 17 6 5-10 14-10m58 0q9-1 16 6 5-10 16-11"/>
+<path fill="#9483eb" d="M0 205l107-83 50 9 19-20 32 25 43 74 70-36 24 5 24-16 62 60 131-84 38 116H0Z"/>
+<path fill="#e7dbff" d="M294 189l27-15 24 5 24-16 38 37-35-17-15 13-28-10-20 13ZM95 132l12-10 50 9 19-20 32 25 23 41-47-37-25 16Z"/>
+<path fill="#5257cb" d="M0 182l59-8 68-41 40 25 48-5 77 48 30 6 44 33H0ZM367 240l71-35 28-37 52-49 44 32 38-36v140Z"/>
+<path fill="#2e398b" d="M0 152l112 58 65 6 134 33H0Zm393 99 106-55 37-7 64-44v113Z"/>
+<path fill="url(#water)" d="M0 244H600V440H0Z"/>
+<path d="m380 244 45 3-14 4 47 4-98 4 28 5-57 3 52 6-22 4 59 2-22 7 35 3-72 3 20 5-71 5 53 4-10 7 26-1 42 6-53 6 12 5-47 4 78 5-62 6 28 9-11 2 42 3-62 8 26 4" fill="#fff4bd" opacity=".9"/>
+<path d="M600 194Q553 182 466 235L414 258H600ZM0 211Q65 197 155 239L257 260H0Z" fill="#197aaa"/>
+<path fill="#fdf9e5" d="M125 277h111l-55 5zm166 38h-90l69 5zm-64 30H116l68 5zm220-30h75l-68 4zM231 379h124l-68 4zm59-94h-63l53 4z"/>
+<path fill="#164678" d="M0 205q57 5 99 39l90 21-189 8zm600 13q-53-4-110 45l-39 10 149-3Z"/>
+<path fill="#152d67" d="M600 320q-68 6-126 44t-108 76h234ZM0 275q97 9 169 81l173 84H0Z"/>
+<g fill="#152d67">
+ <use href="#tree" transform="translate(39 49) scale(1.55)"/><use href="#tree" transform="translate(119 152) scale(1.05)"/><use href="#tree" transform="translate(186 234) scale(.71)"/>
+ <use href="#tree" transform="translate(574 104) scale(1.4)"/><use href="#tree" transform="translate(519 216) scale(.8)"/>
+</g>
+<g fill="#0d1e4d"><path d="M0 344l91 12 157 84H0Zm600 41-51-17-134 72h185Z"/><use href="#tree" transform="translate(51 207) scale(1.3)"/><use href="#tree" transform="translate(562 233) scale(.95)"/></g>
+<g transform="translate(377 274)"><path fill="#fff" d="M0 0v52h-35Z"/><path fill="#ff593f" d="M6 13v39h27Z"/><path fill="#151d57" d="M-42 56h82l-10 11h-55Z"/><path fill="#3276a9" d="M-33 72h68l-41 5Z"/></g>
+<path fill="url(#fleck)" d="M0 0h600v440H0Z"/>
+</svg>
+</div>
+     <svg class="marks" viewBox="0 0 260 166"><g fill="none" stroke="#6658e5" stroke-width="4" stroke-linecap="round"><path d="m19 50-11-4m20-9-8-12m21 4L39 15"/></g><path fill="#ffa91c" d="M231 86q1 19 18 21-17 3-18 22-3-19-18-22 15-2 18-21Zm18-21q1 10 10 12-9 2-10 12-2-10-10-12 8-2 10-12Z"/></svg>
+    </div>
+    <h2>Drop your photos here</h2>
+    <p>JPG, PNG or WebP</p>
+    <button class="primary choose" id="choose"><svg class="ic"><use href="#i-upload"/></svg>Choose photos</button>
+    <button class="link" id="sample">Try a sample</button>
+   </div>
+   <div id="loaded" hidden>
+    <div class="toolbar">
+     <span id="count"></span>
+     <button id="add" class="link"><svg class="ic"><use href="#i-add"/></svg>Add photos</button>
+     <button id="clear" class="link">Clear</button>
+    </div>
+    <div id="preview" class="preview"><img alt="Selected photo" id="photo"><button class="square" id="zoom" aria-label="Enlarge preview"><svg class="ic"><use href="#i-zoom"/></svg></button></div>
+    <div id="film" class="film" hidden></div>
+    <div class="detail"><div><p id="fileName"></p><small id="meta"></small></div>
+     <button id="rotate" class="square" aria-label="Rotate photo" title="Rotate clockwise"><svg class="ic"><use href="#i-rotate"/></svg></button>
+     <button id="remove" class="square" aria-label="Remove photo" title="Remove photo"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="order" id="order" hidden><button class="link" id="earlier">Move earlier</button><span id="position"></span><button class="link" id="later">Move later</button></div>
+   </div>
+   <input type="file" accept="image/jpeg,image/png,image/webp" multiple id="picker" hidden>
+  </section>
+  <section class="settings" aria-label="Output settings">
+   <div class="heading"><h2>Output settings</h2><button class="link" id="paste"><svg class="ic"><use href="#i-paste"/></svg>Paste rules</button></div>
+   <div class="field"><p class="label" id="formatLabel">Save as</p>
+    <div class="formats" role="group" aria-labelledby="formatLabel">
+     <button id="jpg" aria-pressed="true"><svg class="ic"><use href="#i-photo"/></svg>JPG</button>
+     <button id="pdf" aria-pressed="false"><svg class="ic"><use href="#i-pdf"/></svg>PDF</button>
+    </div>
+   </div>
+   <div class="field">
+    <label class="label" id="limitLabel" for="amount">Maximum file size</label>
+    <div class="number"><input id="amount" type="number" min="0.001" step="any" inputmode="decimal" value="200"><div class="unit"><select aria-label="File size unit" id="unit"><option>KB</option><option>MB</option></select><svg class="ic"><use href="#i-chev"/></svg></div></div>
+    <div class="quick" aria-label="Common size limits">
+     <button data-kb="50">50 KB</button><button data-kb="100">100 KB</button><button data-kb="200" aria-pressed="true">200 KB</button><button data-kb="500">500 KB</button><button data-kb="1000">1 MB</button>
+    </div>
+   </div>
+   <div id="sizing" class="field">
+    <label class="toggle" for="exact">Set exact dimensions <input type="checkbox" id="exact" role="switch"></label>
+    <div id="dims" hidden>
+     <div class="dimInputs">
+      <label>Width (px)<input type="number" id="width" min="1" max="4096" inputmode="numeric" value="300"></label><span>×</span>
+      <label>Height (px)<input type="number" id="height" min="1" max="4096" inputmode="numeric" value="400"></label>
+     </div>
+     <div class="radios"><label><input type="radio" name="fit" id="pad" checked>White padding</label><label><input type="radio" name="fit" id="crop">Centre crop</label></div>
+    </div>
+   </div>
+   <div class="pdfNote" id="pdfNote" hidden>One A4 page per photo. The size limit covers the whole PDF.</div>
+   <div class="bottom">
+    <p id="message" role="status" hidden></p>
+    <div id="result" hidden aria-live="polite"><div><svg class="ic"><use href="#i-check"/></svg><strong id="resultSize"></strong></div><small id="resultInfo"></small></div>
+    <button class="primary action" id="go"><svg class="ic"><use href="#i-fit"/></svg><span id="actionText">Fit to 200 KB</span></button>
+    <a class="primary action" id="download" hidden download><svg class="ic"><use href="#i-download"/></svg><span id="downloadText">Download JPG</span></a>
+    <button class="link" id="original" hidden>Back to original</button>
+   </div>
+  </section>
+ </div>
+ <p class="privacy"><svg class="ic"><use href="#i-lock"/></svg>Your photos stay on this device. No uploads.</p>
+</main>
+<dialog id="rules">
+ <div class="heading"><h2>Paste upload rules</h2><button class="square close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <p>Copy the size and format requirements from a form. Paste them below to fill in the settings.</p>
+ <textarea id="raw" rows="3" placeholder="e.g. JPG under 100 KB, 300 × 400 px" aria-label="Upload requirements" maxlength="1600"></textarea>
+ <button id="example" class="link">Use an example</button>
+ <p id="parsed" aria-live="polite"></p>
+ <button id="apply" class="primary action">Apply settings</button>
+</dialog>
+<dialog id="help">
+ <div class="heading"><h2>How it works</h2><button class="square close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <h3>Choose a photo or a set of pages</h3>
+ <p>Pick, drop or paste a JPG, PNG or WebP. Select several images to create a PDF with up to 20 pages. Use the thumbnails to reorder or rotate pages.</p>
+ <h3>Set the upload limit</h3>
+ <p>Type a maximum size or use Paste rules to read a form’s requirements. One KB means 1,000 bytes. For a JPG, you can fix the width and height with white padding or a centre crop.</p>
+ <h3>Check the preview and download</h3>
+ <p>Press Fit to adjust quality and resolution. Check small text before submitting. Your originals are unchanged, and the app does all processing in this browser.</p>
+ <button class="primary action close">Got it</button>
+</dialog>
+<dialog id="viewer"><button class="square close" aria-label="Close preview"><svg class="ic"><use href="#i-close"/></svg></button><img id="large" alt="Enlarged preview"></dialog>
+<dialog id="shareDialog">
+ <div class="heading"><h2>Share PocketPress</h2><button class="square close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <p>Share this tool with a friend. Your photos are never included.</p>
+ <input type="text" readonly id="address" aria-label="PocketPress link"><button class="primary action" id="copy">Copy link</button>
+</dialog>
+<script>/* PocketPress. Pure rules, geometry and file-format routines, shared with the tests. */
+const Press = (() => {
+  const U = {KB: 1000, MB: 1000000};
+  function sizeText(n) {
+    if (n < 1000) return n + ' B';
+    const unit = n >= 1e6 ? 'MB' : 'KB';
+    return Number((n / U[unit]).toFixed(unit === 'MB' ? 2 : 1)) + ' ' + unit;
+  }
+
+  // Extract only the supported constraints. Don't mistake a minimum for a cap.
+  function parseRules(text) {
+    const s = text.normalize('NFKC').toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
+      .replace(/(\d),(?=\d)/g, '$1.').replace(/kilobytes?|kbytes?/g, 'kb').replace(/megabytes?|mbytes?/g, 'mb');
+    const matches = [...s.matchAll(/(\d+(?:\.\d+)?|\.\d+)\s*(kb|mb)\b/g)];
+    const ranges = /\b(?:min(?:imum)?|at least|greater than|between|above)\b|\d\s*(?:[km]b)?\s*(?:to|[-–])\s*\d/.test(s);
+    const hit = matches.reduce((b,m) => !b || Number(m[1])*U[m[2].toUpperCase()] > Number(b[1])*U[b[2].toUpperCase()] ? m : b, null);
+    const dims = s.match(/\b(\d{1,6})\s*(?:px|pixels?)?\s*(?:[x×*]|by)\s*(\d{1,6})\s*(?:px|pixels?)?(?!\w)/);
+    const axis = (word) => Number(s.match(new RegExp('\\b' + word + '\\s*[:=]?\\s*(\\d{1,6})'))?.[1]);
+    const w = dims ? Number(dims[1]) : axis('width');
+    const h = dims ? Number(dims[2]) : axis('height');
+    const pdf = /\bpdf\b/.test(s), jpg = /\bjpe?g\b/.test(s);
+    const error = message => ({error:message});
+    if (pdf && jpg) return error('Paste the requirements for just one file, either JPG or PDF.');
+    if (!pdf && !jpg && /\b(png|webp|tiff?|gif|docx?)\b/.test(s)) return error('PocketPress can export JPG or PDF. This rule asks for another format.');
+    if (matches.length > 2 || (matches.length > 1 && !ranges)) return error('There are several file limits. Paste just one at a time.');
+    if (matches.length === 1 && (/^\s*(?:minimum|min\b|or more|and above)/.test(s.slice(hit.index+hit[0].length)) || /(?:at least|min(?:imum)?\.?(?: file)?(?: size)?(?: of)?|above|greater than|>|≥)\s*[:=]?\s*$/.test(s.slice(0,hit.index))))
+      return error('That looks like a minimum. Enter a maximum size instead.');
+    if (/\d\s*(?:cm|mm|inches|inch)\b/.test(s)) return error('Please enter the width and height in pixels.');
+    if (hit && (Number(hit[1])*U[hit[2].toUpperCase()] < 1000 || Number(hit[1])*U[hit[2].toUpperCase()] > 25000000))
+      return error('Choose a limit from 1 KB to 25 MB.');
+    if ((dims && (!w || !h)) || !!w !== !!h) return error('Include both width and height, like 300 × 400 px.');
+    if (w && !validDims(w,h)) return error('Use up to 4096 pixels per side and 12 million pixels in total.');
+    if (!hit && !w && !jpg && !pdf) return error('Include a size, dimensions or format, like “JPG under 200 KB”.');
+    return {mode: pdf ? 'pdf' : (jpg || w ? 'jpg' : null), amount:hit ? Number(hit[1]) : null,
+      unit:hit ? hit[2].toUpperCase() : null, width:pdf ? null : w || null, height:pdf ? null : h || null,
+      note: (ranges ? 'Only the upper size limit is applied. Check any minimum yourself. ' : '') +
+        (pdf && w ? 'Pixel dimensions apply only to JPGs.' : '')};
+  }
+  function validDims(w,h) {
+    return [w,h].every(n=>Number.isInteger(n) && n>0 && n<=4096) && w*h<=12000000;
+  }
+  function scaled(w,h,k) {return [Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))];}
+  function natural(w,h,maxSide) {
+    return scaled(w,h, Math.min(1,maxSide/Math.max(w,h),Math.sqrt(11990000/(w*h))));
+  }
+  function placement(w,h,W,H,fill=false) {
+    const k = (fill ? Math.max : Math.min)(W/w,H/h);
+    return [(W-w*k)/2,(H-h*k)/2,w*k,h*k];
+  }
+
+  // Start with the largest canvas, then find the best JPEG quality within budget.
+  // Fixed dimensions are never silently reduced. Every returned blob is measured.
+  async function fitJPEG(w,h,budget,exact,renderer) {
+    let width = w, height = h;
+    for (let step=0;step<18;step++) {
+      const encode = renderer(width,height);
+      let hi = 0.97, lo = exact ? 0.03 : 0.48;
+      const best = await encode(hi);
+      if (best.size<=budget) return {blob:best,width,height,quality:hi};
+      let small = await encode(lo);
+      if (small.size<=budget) {
+        for(let i=0;i<7;i++) {
+          const q=(lo+hi)/2, trial=await encode(q);
+          if (trial.size<=budget) {small=trial;lo=q;} else hi=q;
+        }
+        return {blob:small,width,height,quality:lo};
+      }
+      if (exact) throw Error('This limit is too small for those dimensions. Increase the size limit or turn off exact dimensions.');
+      if (Math.max(width,height)<=24) break;
+      const ratio = Math.min(0.86,0.93*Math.sqrt(budget / small.size));
+      [width,height] = scaled(width,height,ratio);
+    }
+    throw Error('There is too little room for a clear image. Raise the limit or remove a page.');
+  }
+
+  // Each page embeds its original encoded JPEG bytes, avoiding a second lossy pass.
+  // PDF cross-reference entries count bytes, including the binary data.
+  function makePDF(photos) {
+    const chunks = [], offsets=[0], utf8 = new TextEncoder();
+    let bytes=0;
+    function put(part) {
+      const data=typeof part==='string' ? utf8.encode(part) : part;
+      chunks.push(data); bytes+=data.size ?? data.byteLength;
+    }
+    function obj(id,body) {
+      offsets[id]=bytes;
+      put(id+' 0 obj\n'); for(const item of body) put(item); put('\nendobj\n');
+    }
+    put('%PDF-1.4\n%'); put(new Uint8Array([223,225,208,219,10]));
+    obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);
+    obj(2,['<< /Type /Pages /Count '+photos.length+' /Kids ['+photos.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>']);
+    photos.forEach(({width:w,height:h,blob},i)=>{
+      const id=3+i*3, [W,H] = w>h ? [842,595] : [595,842];
+      const [x,y,a,b]=placement(w,h,W-32,H-32);
+      const draw='q\n'+a.toFixed(3)+' 0 0 '+b.toFixed(3)+' '+(x+16).toFixed(3)+' '+(y+16).toFixed(3)+' cm\n/Img Do\nQ\n';
+      obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Img '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);
+      obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+blob.size+' >>\nstream\n',blob,'\nendstream']);
+      obj(id+2,['<< /Length '+draw.length+' >>\nstream\n',draw,'endstream']);
+    });
+    const xref=bytes;
+    put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+    for (let i=1;i<offsets.length;i++) put(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+    put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+    return new Blob(chunks,{type:'application/pdf'});
+  }
+  function pdfAllowance(count) {
+    const empty = {width:4096,height:4096,blob:new Blob()};
+    return makePDF(Array(count).fill(empty)).size+count*22;
+  }
+  return {U, sizeText,parseRules,validDims,natural,placement,fitJPEG,makePDF,pdfAllowance};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports=Press;
+</script>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const {U, sizeText, parseRules, validDims, natural, placement, fitJPEG, makePDF, pdfAllowance} = Press;
+  const presets = [...document.querySelectorAll('[data-kb]')];
+  let pages=[], active=0, mode='jpg', busy=false, result=null, runOnPick=false;
+  const amount = () => Math.floor(Number($('amount').value)*U[$('unit').value]+1e-8);
+  const sized = () => mode==='jpg' && $('exact').checked;
+  const capText = () => Number($('amount').value)+' '+$('unit').value;
+  const allow = n => n>=1000 && n<=25000000;
+  function message(text='',error=false) {
+    $('message').textContent=text;
+    $('message').hidden=!text;
+    $('message').classList.toggle('error',error);
+  }
+  function lock(flag,task) {
+    busy=flag;
+    $('workspace').classList.toggle('busy',flag);
+    $('workspace').inert=flag;
+    $('workspace').setAttribute('aria-busy',String(flag));
+    if (flag) $('actionText').textContent=task;
+    else controls();
+  }
+  function controls(){
+    const multi=pages.length>1;
+    $('jpg').disabled=multi;
+    $('jpg').title=multi?'Remove other pages to save one JPG':'';
+    $('jpg').setAttribute('aria-pressed',String(mode==='jpg'));
+    $('pdf').setAttribute('aria-pressed',String(mode==='pdf'));
+    $('sizing').hidden=mode==='pdf';
+    $('dims').hidden=!sized();
+    $('pdfNote').hidden=mode!=='pdf';
+    $('limitLabel').textContent=mode==='pdf'?'Maximum PDF size':'Maximum file size';
+    presets.forEach(b=>b.setAttribute('aria-pressed',String(amount()===1000*Number(b.dataset.kb))));
+    if (!busy) $('actionText').textContent=allow(amount())?'Fit to '+capText():'Fit to limit';
+    $('go').hidden=!!result;
+    $('download').hidden=$('original').hidden=$('result').hidden=!result;
+  }
+  function discard(){
+    if (!result) return;
+    URL.revokeObjectURL(result.url);
+    result.previews.forEach(url=>URL.revokeObjectURL(url));
+    result=null;
+    $('download').removeAttribute('href');
+    render();
+  }
+  function change(){
+    discard();
+    message();
+    controls();
+  }
+  function render(){
+    const item=pages[active], multi=pages.length>1;
+    $('drop').classList.toggle('has-image',!!item);
+    $('loaded').hidden=!item; $('empty').hidden=!!item;
+    $('film').hidden=$('order').hidden=!multi;
+    $('add').hidden=pages.length>=20;
+    $('film').replaceChildren();
+    if(!item){
+      $('photo').removeAttribute('src');
+      controls();return;
+    }
+    const src= i => result ? result.previews[i] : pages[i].thumb;
+    $('photo').src=src(active);
+    $('photo').alt=(result?'Fitted ':'Original ')+item.file.name;
+    $('fileName').textContent=item.file.name;
+    const info=result ? result.parts[active] : item;
+    $('meta').textContent=info.width+' × '+info.height+' px · '+sizeText(result?info.blob.size:item.file.size);
+    $('count').textContent=result?(multi?'Fitted pages':'Fitted preview'):(multi?pages.length+' photos':'Original');
+    if(multi) {
+      $('earlier').disabled=active===0;
+      $('later').disabled=active===pages.length-1;
+      $('position').textContent=(active+1)+' / '+pages.length;
+      pages.forEach((p,i)=>{
+        const btn=document.createElement('button'), img=document.createElement('img');
+        btn.setAttribute('aria-pressed',String(active===i));
+        btn.setAttribute('aria-label','Show page '+(i+1));
+        img.src=src(i);img.alt='';
+        btn.append(img); btn.onclick=()=>{active=i;render();$('film').children[i].focus({preventScroll:true});};
+        $('film').append(btn);
+      });
+      const cell=$('film').children[active];
+      $('film').scrollLeft=cell.offsetLeft-$('film').offsetLeft-($('film').clientWidth-cell.offsetWidth)/2;
+    }
+    controls();
+  }
+  function load(url){
+    return new Promise((resolve,reject)=>{
+      const image=new Image();
+      image.onload=()=>resolve(image);
+      image.onerror=()=>reject(Error('This photo could not be opened. Choose a valid JPG, PNG or WebP.'));
+      image.src=url;
+    });
+  }
+  async function withSource(file,fn){
+    const url=URL.createObjectURL(file);
+    let image;
+    try {
+      image=await load(url);
+      if(!image.naturalWidth || !image.naturalHeight || image.naturalWidth*image.naturalHeight>65000000)
+        throw Error('Choose a photo with fewer than 65 million pixels.');
+      return await fn(image);
+    } finally {if(image) image.removeAttribute('src'); URL.revokeObjectURL(url);}
+  }
+  function jpg(canvas,quality){
+    return new Promise((resolve,reject)=>canvas.toBlob(b=>{
+      if(b && b.type==='image/jpeg') resolve(b);
+      else reject(Error('This device could not create the JPG. Try a smaller photo.'));
+    },'image/jpeg',quality));
+  }
+  function paint(canvas,img,rotation,W,H,fill) {
+    canvas.width=W;canvas.height=H;
+    const c=canvas.getContext('2d',{alpha:false});
+    if(!c) throw Error('Could not prepare this photo. Try a smaller one.');
+    c.fillStyle='#fff'; c.fillRect(0,0,W,H);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    c.translate(W/2,H/2); c.rotate(rotation*Math.PI/2);
+    const [a,b]=rotation%2 ? [H,W] : [W,H];
+    const [x,y,w,h]=placement(img.naturalWidth,img.naturalHeight,a,b,fill);
+    c.drawImage(img,x-a/2,y-b/2,w,h);
+    return q=>jpg(canvas,q);
+  }
+  async function prepare(file,rotation=0) {
+    return withSource(file,async img=>{
+      const [width,height]=rotation%2?[img.naturalHeight,img.naturalWidth]:[img.naturalWidth,img.naturalHeight];
+      const [w,h]=natural(width,height,850),canvas=document.createElement('canvas');
+      const thumb=await paint(canvas,img,rotation,w,h,false)(.86);
+      canvas.width=1;
+      return {file,rotation,width,height,thumb:URL.createObjectURL(thumb)};
+    });
+  }
+  async function addFiles(list, auto=false){
+    if (busy || !list.length) return;
+    if (pages.length+list.length>20) return message('Choose up to 20 photos at a time.',true);
+    if (list.some(f=>!/^image\/(jpeg|png|webp)$/i.test(f.type) && (f.type || !/\.(jpe?g|png|webp)$/i.test(f.name))))
+      return message('Choose JPG, PNG or WebP images. Existing PDFs cannot be imported.',true);
+    if (list.some(f=>f.size>40000000)) return message('Please use photos smaller than 40 MB each.',true);
+    change();lock(true,'Reading photos…');
+    const fresh=[];
+    try {
+      for (const f of list) fresh.push(await prepare(f));
+      active=pages.length; pages.push(...fresh);
+      if(pages.length>1) mode='pdf';
+      render();
+    } catch(e) {
+      fresh.forEach(p=>URL.revokeObjectURL(p.thumb));
+      message(e.message,true);return;
+    } finally {lock(false);}
+    if(auto) await run();
+  }
+  function pick(auto=false) {
+    runOnPick=auto;
+    $('picker').value='';
+    $('picker').click();
+  }
+  $('choose').onclick=()=>pick();
+  $('add').onclick=()=>pick();
+  $('drop').onclick=e=>{if(!pages.length && !e.target.closest('button,input')) pick();};
+  $('picker').onchange=e=>addFiles([...e.target.files],runOnPick);
+  document.addEventListener('paste',e=>{
+    if(document.querySelector('dialog[open]') || busy) return;
+    const files=[...e.clipboardData.files];
+    if (files.length){e.preventDefault();addFiles(files);}
+  });
+  for (const name of ['dragover','drop']) document.addEventListener(name,e=>e.preventDefault());
+  $('drop').ondragover=()=>$('drop').classList.add('drag');
+  $('drop').ondragleave=e=>{if(!$('drop').contains(e.relatedTarget)) $('drop').classList.remove('drag');};
+  $('drop').ondrop=e=>{$('drop').classList.remove('drag');addFiles([...e.dataTransfer.files]);};
+
+  $('sample').onclick=async()=>{
+    if(busy)return;
+    lock(true,'Making sample…');
+    const svg=new XMLSerializer().serializeToString($('lake'));
+    const examples=[];
+    try {
+      const image=new Blob([svg],{type:'image/svg+xml'});
+      await withSource(image,async(img)=>{
+        const c=document.createElement('canvas');c.width=2400;c.height=1760;
+        const ctx=c.getContext('2d');
+        for(let n=0;n<(mode==='pdf'?2:1);n++){
+          if(n){ctx.translate(c.width,0);ctx.scale(-1,1);ctx.filter='hue-rotate(42deg)';}
+          ctx.drawImage(img,0,0,c.width,c.height);
+          examples.push(new File([await jpg(c,.99)],n?'Evening.jpg':'Lake.jpg',{type:'image/jpeg'}));
+        }
+        c.width=1;
+      });
+    } catch(e){message(e.message,true);return;}
+    finally{lock(false);}
+    await addFiles(examples);
+  };
+  $('clear').onclick=()=>{
+    change();pages.forEach(p=>URL.revokeObjectURL(p.thumb));pages=[];active=0;$('picker').value='';render();
+  };
+  $('remove').onclick=()=>{
+    change();URL.revokeObjectURL(pages[active].thumb);pages.splice(active,1);
+    active=Math.max(0,Math.min(active,pages.length-1));
+    $('picker').value='';render();
+  };
+  $('rotate').onclick=async()=>{
+    const old=pages[active];
+    change();lock(true,'Rotating…');
+    try {
+      pages[active]=await prepare(old.file,(old.rotation+1)%4);
+      URL.revokeObjectURL(old.thumb);render();
+    } catch(e){message(e.message,true);}
+    finally {lock(false);}
+  };
+  function move(by){
+    change();
+    const next=active+by;
+    if (next<0 || next>=pages.length) return;
+    [pages[next],pages[active]]=[pages[active],pages[next]];active=next;render();
+  }
+  $('earlier').onclick=()=>move(-1);
+  $('later').onclick=()=>move(1);
+  $('preview').onclick=()=>{$('large').src=$('photo').src;$('viewer').showModal();};
+  $('viewer').onclose=()=>$('large').removeAttribute('src');
+  $('jpg').onclick=()=>{mode='jpg';change();};
+  $('pdf').onclick=()=>{mode='pdf';change();};
+  for(const id of ['unit','amount','exact','width','height','crop','pad']) $(id).oninput=change;
+  function setSize(n,u){$('amount').value=n;$('unit').value=u;}
+  for(const p of presets) p.onclick=()=>{
+    const kb=Number(p.dataset.kb);
+    setSize(kb>=1000 ? kb/1000 : kb,kb>=1000?'MB':'KB');change();
+  };
+  $('original').onclick=change;
+
+  async function run() {
+    if(busy) return;
+    const cap=amount(), exact=sized(), w=Number($('width').value), h=Number($('height').value);
+    if(!allow(cap)) return message('Enter a limit from 1 KB to 25 MB.',true);
+    if(exact&&!validDims(w,h)) return message('Use whole pixels from 1 to 4096 per side and up to 12 million pixels total.',true);
+    if(!pages.length) return pick(true);
+    message();lock(true,'Fitting photo…');
+    const pdf=mode==='pdf', parts=[], canvas=document.createElement('canvas');
+    try {
+      let left=cap-1-(pdf?pdfAllowance(pages.length):0);
+      if(left<pages.length*680) throw Error('Increase the size limit or remove some pages.');
+      for(const [i,page] of pages.entries()){
+        if(pdf) $('actionText').textContent='Fitting page '+(i+1)+' of '+pages.length+'…';
+        const budget=Math.floor(left/(pages.length-i));
+        const [W,H]=exact?[w,h]:natural(page.width,page.height,pdf?2400:4096);
+        const part=await withSource(page.file,img=>
+          fitJPEG(W,H,budget,exact,(x,y)=>paint(canvas,img,page.rotation,x,y,exact&&$('crop').checked)));
+        parts.push(part);left-=part.blob.size;
+      }
+      const output=pdf?makePDF(parts):parts[0].blob;
+      if(output.size>=cap) throw Error('This file is too large. Please increase the limit.');
+      const url=URL.createObjectURL(output);
+      result={url,parts,previews:parts.map(p=>URL.createObjectURL(p.blob))};
+      const base=pages[0].file.name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N}_. -]/gu,'').slice(0,80).trim()||'photo';
+      $('download').href=url;
+      $('download').download=pdf?'PocketPress.pdf':base+'-fit.jpg';
+      $('downloadText').textContent=pdf?'Download PDF':'Download JPG';
+      const size=output.size;
+      const shown=sizeText(size);
+      const precise=parseFloat(shown)*(U[shown.split(' ')[1]]||1)>=cap;
+      $('resultSize').textContent=(precise ? size.toLocaleString()+' bytes' : shown)+' · Under '+capText();
+      const info=pdf?parts.length+(parts.length===1?' page':' pages'):parts[0].width+' × '+parts[0].height+' px';
+      const low=parts.some(p=>p.quality<.23||Math.max(p.width,p.height)<250);
+      $('resultInfo').textContent=info+(low?' · Check the detail before using.':precise?'':' · '+size.toLocaleString()+' bytes');
+      render();
+    } catch(e){message(e.message,true);}
+    finally{canvas.width=1;lock(false);}
+  }
+  $('go').onclick=run;
+  function readRules(){
+    const input=$('raw').value.trim(), r=parseRules(input);
+    if(pages.length>1 && r.mode==='jpg') r.error='Keep a single photo to use JPG rules.';
+    $('apply').disabled=!!r.error;
+    if(!input) $('parsed').textContent='The detected settings will appear here.';
+    else if(r.error) $('parsed').textContent=r.error;
+    else $('parsed').textContent=[r.mode?.toUpperCase(),r.amount && 'Up to '+r.amount+' '+r.unit,r.width && r.width+' × '+r.height+' px',r.note].filter(Boolean).join(' · ');
+    return r;
+  }
+  $('raw').oninput=readRules;
+  $('paste').onclick=()=>{$('raw').value='';readRules();$('rules').showModal();$('raw').focus();};
+  $('example').onclick=()=>{$('raw').value=pages.length>1?'PDF under 1 MB':'JPG under 100 KB, 300 × 400 px';readRules();};
+  $('apply').onclick=()=>{
+    const r=readRules();if(r.error)return;
+    if(r.mode)mode=r.mode;
+    if(r.amount)setSize(r.amount,r.unit);
+    if(r.width){$('width').value=r.width;$('height').value=r.height;$('exact').checked=true;}
+    $('rules').close();change();if(r.note) message(r.note);
+  };
+  $('helpBtn').onclick=()=>$('help').showModal();
+  for(const btn of document.querySelectorAll('.close')) btn.onclick=()=>btn.closest('dialog').close();
+  for(const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click',e=>{
+    if(e.target!==dialog)return;
+    const box=dialog.getBoundingClientRect();
+    if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) dialog.close();
+  });
+  $('shareBtn').onclick=async()=>{
+    const url=location.protocol==='file:'?'https://github.com/udit26062006-lab/pocketpress':location.origin+location.pathname;
+    if(navigator.share){
+      try{await navigator.share({title:'PocketPress',url});return;}
+      catch(e){if(e.name==='AbortError')return;}
+    }
+    $('address').value=url;$('copy').textContent='Copy link';$('shareDialog').showModal();
+  };
+  $('copy').onclick=async()=>{
+    $('address').select();
+    try{await navigator.clipboard.writeText($('address').value);$('copy').textContent='Copied';}
+    catch{$('copy').textContent='Copy the selected link';}
+  };
+  render();
+})();
+</script>
+</body>
+</html>
