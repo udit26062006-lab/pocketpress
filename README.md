@@ -1,10 +1,12 @@
+<img src="./src/lake.svg" width="144" align="right" alt="PocketPress sample landscape">
+
 # PocketPress
 
 A mobile-friendly tool that fits photos to an upload limit or turns several images into one small PDF. It works entirely in your browser.
 
-**[Download the single-file app](https://github.com/udit26062006-lab/pocketpress/raw/refs/heads/main/index.html)** · [Get the source ZIP](https://github.com/udit26062006-lab/pocketpress/archive/refs/heads/main.zip)
+**[Open PocketPress](https://udit26062006-lab.github.io/pocketpress/)** · [Download the single-file app](https://github.com/udit26062006-lab/pocketpress/raw/refs/heads/main/index.html) · [Get the source ZIP](https://github.com/udit26062006-lab/pocketpress/archive/refs/heads/main.zip)
 
-Save `index.html` and open it in a modern browser. The downloaded file works offline. No account, installation or build step is needed.
+Open the app on a phone or computer without signing in. To use it offline, save `index.html` and open that file in a modern browser.
 
 ## Try it in under a minute
 
